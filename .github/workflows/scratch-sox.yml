@@ -1,0 +1,23 @@
+name: scratch-sox
+on:
+  push:
+    branches: [scratch-sox-fixture]
+permissions:
+  contents: read
+jobs:
+  sox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: sudo apt-get update && sudo apt-get install -y sox
+      - run: |
+          sox --version
+          sox -n -r 8000 -c 1 -b 16 --comment "Comment written by SoX" sox-comment.aiff synth 0.1 sine 440
+          ls -l sox-comment.aiff
+          sha256sum sox-comment.aiff
+          soxi sox-comment.aiff
+          xxd sox-comment.aiff | head -12
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sox-comment
+          path: sox-comment.aiff
